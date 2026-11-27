@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090910">
+  <meta name="description" content="JEI ESTIRAR - panel de ajustes de pantalla">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>JEI ESTIRAR V2</title>
+  <style>
+    :root{color-scheme:dark;--bg:#090910;--panel:#151522;--line:#292941;--purple:#9b5cff;--cyan:#37d9e6;--muted:#aaaac0}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at top,#21123b 0,#090910 55%);color:#fff;font-family:system-ui,Arial,sans-serif;min-height:100vh}
+    main{max-width:560px;margin:auto;padding:24px 18px 100px}
+    header{text-align:center;padding:28px 8px 20px} .logo{font-size:36px;font-weight:900;letter-spacing:3px;text-shadow:0 0 22px #9b5cff}
+    .sub{color:var(--muted);font-size:13px;letter-spacing:2px}
+    .card{background:linear-gradient(145deg,#191927,#10101a);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #0006}
+    h2{font-size:16px;margin:0 0 14px} .hint{color:var(--muted);font-size:12px;line-height:1.5}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    button,select,input{font:inherit} button{border:1px solid #44315f;background:#211735;color:#fff;border-radius:13px;padding:13px 12px;font-weight:700;cursor:pointer}
+    button:active{transform:scale(.98)} .primary{background:linear-gradient(100deg,#7437d5,#a44dff);border:0}
+    .secondary{background:#171725;border-color:var(--line)} .selected{outline:2px solid var(--cyan)}
+    .row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0}
+    select,input[type=number]{background:#0d0d16;color:white;border:1px solid var(--line);border-radius:10px;padding:10px;width:48%}
+    input[type=range]{width:100%;accent-color:var(--purple)}
+    .preview{height:170px;border:1px dashed #615080;border-radius:16px;display:grid;place-items:center;background:#0b0b13;overflow:hidden}
+    .target{width:68%;height:78%;border:2px solid var(--cyan);border-radius:12px;display:grid;place-items:center;text-align:center;color:#d9fbff;box-shadow:0 0 24px #37d9e633}
+    .bubble{position:fixed;right:18px;bottom:22px;width:62px;height:62px;border-radius:50%;border:2px solid #d6baff;background:linear-gradient(145deg,#7835d9,#b34cff);box-shadow:0 0 24px #9b5cff99;z-index:10;font-weight:900;font-size:17px}
+    .bubble-panel{position:fixed;right:18px;bottom:96px;width:min(300px,calc(100vw - 36px));background:#171522;border:1px solid #7049a4;border-radius:18px;padding:16px;z-index:11;box-shadow:0 12px 40px #000b}
+    .hidden{display:none}.status{font-size:12px;color:var(--cyan);min-height:18px;margin-top:10px}
+    footer{text-align:center;color:#77778c;font-size:11px;padding:12px}
+  </style>
+</head>
+<body>
+<main>
+  <header><div class="logo">JEI ESTIRAR</div><div class="sub">PANEL GAMER · V2</div></header>
+  <section class="card">
+    <h2>Vista previa</h2>
+    <div class="preview"><div class="target" id="preview">JEI<br>VISTA PREVIA</div></div>
+    <p class="hint">La vista previa solo muestra cómo se verían las proporciones dentro de esta app.</p>
+  </section>
+  <section class="card">
+    <h2>Proporción de vista previa</h2>
+    <div class="grid">
+      <button class="preset selected" data-ratio="16 / 9">16:9 normal</button>
+      <button class="preset" data-ratio="18 / 9">18:9</button>
+      <button class="preset" data-ratio="19.5 / 9">19.5:9</button>
+      <button class="preset" data-ratio="20 / 9">20:9</button>
+    </div>
+    <div class="row"><label for="stretch">Estiramiento visual</label><strong id="stretchValue">100%</strong></div>
+    <input id="stretch" type="range" min="80" max="130" value="100">
+    <div class="status" id="status" aria-live="polite">Listo para configurar.</div>
+    <div class="grid" style="margin-top:14px">
+      <button class="primary" id="apply">APLICAR VISTA</button>
+      <button class="secondary" id="restore">RESTAURAR</button>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Resolución (referencia)</h2>
+    <div class="row"><label for="width">Ancho</label><input id="width" type="number" min="320" max="3000" value="720"></div>
+    <div class="row"><label for="height">Alto</label><input id="height" type="number" min="480" max="4000" value="1600"></div>
+    <p class="hint">Estos números son de referencia para tus ajustes. Esta PWA no puede modificar la resolución del sistema ni de Blood Strike.</p>
+  </section>
+  <section class="card">
+    <h2>Botón flotante</h2>
+    <p class="hint">La burbuja JEI aparece dentro de esta página. Para flotar encima de Blood Strike hace falta una aplicación Android nativa con permiso “Mostrar sobre otras aplicaciones”.</p>
+    <button class="secondary" id="toggleBubble" style="width:100%">MOSTRAR / OCULTAR BURBUJA</button>
+  </section>
+  <footer>JEI ESTIRAR V2 · Proyecto PWA</footer>
+</main>
+<button class="bubble" id="bubble" aria-label="Abrir panel flotante">JEI</button>
+<div class="bubble-panel hidden" id="bubblePanel">
+  <div class="row"><strong>JEI · ACCESO RÁPIDO</strong><button id="closePanel" class="secondary">✕</button></div>
+  <button class="primary" style="width:100%" id="goSettings">ABRIR AJUSTES</button>
+  <p class="hint">Este acceso rápido funciona dentro de JEI, no sobre otras aplicaciones.</p>
+</div>
+<script>
+  const preview=document.getElementById('preview'), status=document.getElementById('status'), stretch=document.getElementById('stretch');
+  document.querySelectorAll('.preset').forEach(btn=>btn.addEventListener('click',()=>{
+    document.querySelectorAll('.preset').forEach(x=>x.classList.remove('selected'));
+    btn.classList.add('selected'); preview.style.aspectRatio=btn.dataset.ratio; updatePreview();
+  }));
+  function updatePreview(){document.getElementById('stretchValue').textContent=stretch.value+'%';preview.style.transform=`scaleX(${stretch.value/100})`;}
+  stretch.addEventListener('input',updatePreview);
+  document.getElementById('apply').addEventListener('click',()=>{updatePreview();status.textContent='Vista previa actualizada. No cambia Blood Strike ni la resolución del teléfono.';});
+  document.getElementById('restore').addEventListener('click',()=>{stretch.value=100;document.getElementById('width').value=720;document.getElementById('height').value=1600;document.querySelectorAll('.preset').forEach(x=>x.classList.toggle('selected',x.dataset.ratio==='16 / 9'));preview.style.aspectRatio='16 / 9';updatePreview();status.textContent='Vista previa restaurada.';});
+  const bubble=document.getElementById('bubble'), panel=document.getElementById('bubblePanel');
+  bubble.addEventListener('click',()=>panel.classList.toggle('hidden'));
+  document.getElementById('closePanel').addEventListener('click',()=>panel.classList.add('hidden'));
+  document.getElementById('goSettings').addEventListener('click',()=>{panel.classList.add('hidden');document.querySelector('.card').scrollIntoView({behavior:'smooth'});});
+  document.getElementById('toggleBubble').addEventListener('click',()=>{bubble.classList.toggle('hidden');});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
